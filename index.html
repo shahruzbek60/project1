@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Javon kutubxonasi</title>
+<meta name="claude:search" content="Online kutubxona katalogi: kitoblarni qidirish, filtrlash, qo'shish, tahrirlash, sevimlilarga saqlash va ijaraga berish. Muqovali kartalar, ro'yxat ko'rinishi, yorug' va tungi rejim. Library catalog app in Uzbek.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,650&display=swap">
+<style>
+/* layout: sticky toolbar + stats strip + grid of book covers; details and forms in dialogs */
+:root{--bg:#f3f6f5;--card:#fff;--fg:#14272a;--mut:#5b7074;--line:#dbe4e3;--acc:#0b6e69;--acc-fg:#fff;--warn:#a85b06;--bad:#b3261e;
+--display:'Literata',Georgia,serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1618;--card:#142326;--fg:#e6efee;--mut:#94aaad;--line:#26393c;--acc:#4fc3bb;--acc-fg:#062321;--warn:#f0a94f;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1618;--card:#142326;--fg:#e6efee;--mut:#94aaad;--line:#26393c;--acc:#4fc3bb;--acc-fg:#062321;--warn:#f0a94f;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:1180px;margin:auto;display:grid;gap:20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:650 26px/1.2 var(--display);margin:0;flex:1;min-width:180px}
+h1 small{display:block;font:400 13px var(--body);color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;transition:.15s}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.btn.danger{color:var(--bad)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;cursor:pointer;color:var(--mut)}
+.tab b{color:var(--fg);margin-left:6px;font-variant-numeric:tabular-nums}
+.tab[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.tab[aria-pressed=true] b{color:var(--bg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.field{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;width:100%}
+.bar #q{flex:1 1 260px;width:auto}.bar select{width:auto;flex:1 1 140px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:24px 18px}
+.book{position:relative;min-width:0}
+.open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%;border-radius:8px}
+.open:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.cover{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;padding:48px 14px 14px 20px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:linear-gradient(90deg,#0004 0 7px,#fff2 7px 9px,transparent 9px),var(--c);box-shadow:0 6px 16px -8px #0009;transition:transform .25s,box-shadow .25s}
+.book:hover .cover{transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 16px 26px -12px #000a}
+.cover strong{font:500 17px/1.25 var(--display);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.cover span{font-size:11px;opacity:.85}
+.meta{display:grid;gap:3px;min-width:0}
+.meta b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.meta i{font-style:normal;color:var(--mut);font-size:13px}
+.st{font-size:12px;font-weight:500;color:var(--acc)}.st.out{color:var(--warn)}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#0006;color:#fff;cursor:pointer;font-size:17px;backdrop-filter:blur(4px)}
+.fav.on{color:#ffc933}
+#grid.list{grid-template-columns:1fr;gap:10px}
+.list .book{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 54px 10px 10px}
+.list .open{flex-direction:row;align-items:center;gap:14px}
+.list .cover{width:48px;flex:none;padding:0}.list .cover *{display:none}
+.list .fav{top:50%;transform:translateY(-50%);right:12px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);padding:22px;width:min(560px,calc(100% - 32px));max-height:88%}
+dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+dialog h2{font:650 22px/1.25 var(--display);margin:0 0 14px}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
+label .field{color:var(--fg);background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.det{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px}
+.det p{margin:12px 0}
+.loan{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;display:grid;gap:10px}
+.err{color:var(--bad);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){.det{grid-template-columns:1fr}.det .cover{width:140px}.two{grid-template-columns:1fr}#grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.login{min-height:70vh;display:grid;place-content:center;gap:22px;width:min(460px,100%);margin:auto;text-align:center}
+.login h1{flex:none;font-size:40px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:20px 12px;cursor:pointer;display:grid;gap:6px;justify-items:center;transition:.2s}
+.role i{font-style:normal;font-size:34px}.role span{font-size:12px;color:var(--mut)}
+.role[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;display:grid;gap:14px}
+.link{border:0;background:none;color:var(--acc);cursor:pointer;padding:6px;text-decoration:underline}
+.demo{font-size:13px;color:var(--mut);text-align:center}
+.nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.nav button{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.nav button[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--acc)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:600px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mut);font-weight:500}
+td .btn{padding:6px 10px;margin:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px}
+.num span{font-size:12px;color:var(--mut)}.num b{font:650 24px var(--display)}
+.st.bad{color:var(--bad)}
+#page{display:grid;gap:20px;min-width:0}
+.wrap>*{min-width:0}
+@media(max-width:400px){.roles{grid-template-columns:1fr}}
+</style>
+<div class="login" id="login"></div>
+<div class="wrap" id="app" hidden>
+<header>
+  <h1>Javon<small id="who"></small></h1>
+  <button class="btn" data-theme-btn></button>
+  <button class="btn" id="out">Chiqish</button>
+</header>
+<nav class="nav" id="nav"></nav>
+<div id="page"></div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const G=['Roman','Qissa','She\'riyat','Tarix','Fantastika','Detektiv','Ilmiy','Dasturlash','Boshqa'];
+const C=['#0b5d66','#8a2d3b','#2f4a8a','#6b4e16','#3f6b3a','#5b3a7e','#9a4a1c','#37474f'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=(add=0)=>{const d=new Date(Date.now()+add*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fd=s=>s?s.split('-').reverse().join('.'):'—';
+const money=n=>(+n||0).toLocaleString('ru-RU')+" so'm";
+const norm=s=>String(s).toLowerCase().replace(/[‘’ʻʼ`']/g,'');
+function seed(){
+  const S=[
+  ["O'tkan kunlar","Abdulla Qodiriy",1925,"Roman",5,55000],
+  ["Kecha va kunduz","Cho'lpon",1936,"Roman",5,48000],
+  ["Shum bola","G'afur G'ulom",1936,"Qissa",5,35000],
+  ["Yulduzli tunlar","Pirimqul Qodirov",1978,"Tarix",4,62000],
+  ["Dunyoning ishlari","O'tkir Hoshimov",1982,"Qissa",5,40000],
+  ["Xamsa","Alisher Navoiy",1485,"She'riyat",5,120000],
+  ["Sariq devni minib","Xudoyberdi To'xtaboyev",1968,"Fantastika",4,45000],
+  ["Jinoyat va jazo","F. M. Dostoyevskiy",1866,"Detektiv",4,70000],
+  ["Clean Code","Robert C. Martin",2008,"Dasturlash",4,150000],
+  ["Vaqtning qisqacha tarixi","Stiven Xoking",1988,"Ilmiy",4,65000]];
+  let books=S.map((b,i)=>({id:'s'+i,title:b[0],author:b[1],year:b[2],genre:b[3],rating:b[4],price:b[5],copies:3,desc:'Namuna kitob.',isbn:'',added:i}));
+  const loans=[],fav=[];
+  const old=load('javon.books',null);
+  if(Array.isArray(old)){books=old.map(b=>{if(b.borrower)loans.push({id:uid(),book:b.id,name:b.borrower,user:'',from:today(),due:b.due,back:''});if(b.fav)fav.push(b.id);
+    const {borrower,due,fav:_,...r}=b;return {price:0,copies:1,...r}})}
+  return {books,loans,sales:[],reqs:[],users:[{login:'user',pass:'1234',name:'Namuna foydalanuvchi',fav}]};
+}
+let db=load('javon.db',null);if(!db||!Array.isArray(db.books))db=seed();
+let me=load('javon.me',null);
+if(me&&me.role=='user'&&!db.users.some(u=>u.login==me.login))me=null;
+let role='user',reg=false,page='books',q='',genre='';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500)}
+function commit(m){const ok=keep('javon.db',db);render();toast(ok?m:m+' (brauzer saqlashga ruxsat bermadi)')}
+const staff=()=>me.role=='staff', U=()=>db.users.find(u=>u.login==me.login);
+const free=b=>b.copies-db.loans.filter(l=>l.book==b.id&&!l.back).length;
+const title=id=>db.books.find(b=>b.id==id)?.title||"O'chirilgan kitob";
+const col=b=>C[[...b.title].reduce((a,c)=>a+c.charCodeAt(0),0)%C.length];
+const cover=b=>`<div class="cover" style="--c:${col(b)}"><strong>${esc(b.title)}</strong><span>${esc(b.author)}</span></div>`;
+const status=b=>free(b)>0?`<span class="st">Mavjud: ${free(b)} dona</span>`:`<span class="st out">${b.copies?'Hammasi ijarada':'Tugagan'}</span>`;
+
+function renderLogin(){
+  const s=role=='staff';
+  $('#login').innerHTML=`<h1>Javon<small>Online kutubxona. Kim sifatida kirasiz?</small></h1>
+  <div class="roles">
+   <button class="role" data-role="user" aria-pressed="${!s}"><i>📖</i><b>Foydalanuvchi</b><span>Kitob olish va sotib olish</span></button>
+   <button class="role" data-role="staff" aria-pressed="${s}"><i>🧑‍💼</i><b>Xodim</b><span>Kutubxonani boshqarish</span></button></div>
+  <div class="box"><form id="lf" novalidate>
+   ${reg&&!s?'<label>Ismingiz<input class="field" id="ln"></label>':''}
+   <label>Login<input class="field" id="ll" autocomplete="username"></label>
+   <label>Parol<input class="field" id="lp" type="password" autocomplete="current-password"></label>
+   <div class="err" id="lerr" role="alert"></div>
+   <button class="btn primary">${reg&&!s?"Ro'yxatdan o'tish":'Kirish'}</button></form>
+   ${s?'':`<button class="link" id="sw">${reg?'Akkauntim bor, kirish':"Akkauntim yo'q, ro'yxatdan o'tish"}</button>`}
+   <div class="demo">Sinab ko'rish uchun: <b>${s?'admin':'user'}</b> / <b>1234</b></div></div>
+  <div><button class="btn" data-theme-btn></button></div>`;
+  $('#lf').onsubmit=e=>{e.preventDefault();
+    const l=$('#ll').value.trim().toLowerCase(),p=$('#lp').value,er=m=>$('#lerr').textContent=m;
+    if(!l||!p)return er('Login va parolni kiriting.');
+    if(s){if(l!='admin'||p!='1234')return er("Login yoki parol noto'g'ri.");me={role:'staff'}}
+    else if(reg){const n=$('#ln').value.trim();
+      if(!n)return er('Ismingizni kiriting.');
+      if(p.length<4)return er("Parol kamida 4 ta belgidan iborat bo'lsin.");
+      if(l=='admin'||db.users.some(u=>u.login==l))return er('Bu login band. Boshqasini tanlang.');
+      db.users.push({login:l,pass:p,name:n,fav:[]});keep('javon.db',db);me={role:'user',login:l}}
+    else{if(!db.users.some(u=>u.login==l&&u.pass==p))return er("Login yoki parol noto'g'ri.");me={role:'user',login:l}}
+    keep('javon.me',me);page='books';q=genre='';reg=false;render()};
+  lab();
+}
+const table=(heads,rows,none)=>rows.length?`<div class="tbl"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="empty">${none}</div>`;
+const act=(a,id,t,c='')=>`<button class="btn ${c}" data-act="${a}" data-id="${esc(id)}">${t}</button>`;
+const RS={new:'<span class="st out">Kutilmoqda</span>',ok:'<span class="st">Tasdiqlandi</span>',no:'<span class="st bad">Rad etildi</span>'};
+const RT={loan:'Ijara',buy:'Sotib olish'};
+function pages(){
+  if(staff()){const n=db.reqs.filter(r=>r.status=='new').length;
+    return [['books','Kitoblar'],['reqs',"So'rovlar"+(n?` (${n})`:'')],['loans','Kim oldi'],['sales','Sotuvlar'],['users','Foydalanuvchilar'],['stats','Statistika']]}
+  return [['books','Katalog'],['fav','Sevimlilar'],['mine','Mening kitoblarim'],['myreqs',"So'rovlarim"],['profile','Profil']];
+}
+function render(){
+  $('#login').hidden=!!me;$('#app').hidden=!me;
+  if(!me)return renderLogin();
+  $('#who').textContent=staff()?'Xodim paneli':'Salom, '+U().name;
+  $('#nav').innerHTML=pages().map(([k,n])=>`<button data-page="${k}" aria-pressed="${k==page}">${n}</button>`).join('');
+  const P=$('#page');
+  if(page=='books'||page=='fav'){
+    P.innerHTML=`<div class="bar"><input class="field" id="q" type="search" placeholder="Kitob, muallif yoki ISBN…" aria-label="Qidiruv" value="${esc(q)}">
+    <select class="field" id="genre" aria-label="Janr"><option value="">Barcha janrlar</option>${G.map(x=>`<option ${x==genre?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    ${staff()?'<button class="btn primary" data-act="add">+ Kitob qo\'shish</button>':''}</div><div id="grid"></div>`;
+    $('#q').oninput=e=>{q=e.target.value;grid()};$('#genre').onchange=e=>{genre=e.target.value;grid()};grid();
+  }
+  else if(page=='reqs')P.innerHTML=table(['Kim','Kitob','Turi','Sana','Holat'],db.reqs.slice().reverse().map(r=>[esc(db.users.find(u=>u.login==r.user)?.name||r.user),esc(title(r.book)),RT[r.type],fd(r.date),r.status=='new'?act('approve',r.id,'Tasdiqlash','primary')+act('reject',r.id,'Rad etish','danger'):RS[r.status]]),"Hozircha so'rov yo'q. Foydalanuvchi kitob so'raganda shu yerda chiqadi.");
+  else if(page=='loans')P.innerHTML=table(['Kim oldi','Kitob','Olgan sana','Muddati','Holat'],db.loans.slice().reverse().map(l=>[esc(l.name),esc(title(l.book)),fd(l.from),fd(l.due),l.back?'Qaytardi: '+fd(l.back):(l.due&&l.due<today()?'<span class="st bad">Muddati o\'tgan</span> ':'')+act('return',l.id,'Qaytarib oldim')]),"Hali hech kim kitob olmagan.");
+  else if(page=='sales')P.innerHTML=table(['Kim sotib oldi','Kitob','Narx','Sana'],db.sales.slice().reverse().map(s=>[esc(s.name),esc(s.title),money(s.price),fd(s.date)]),"Hali sotuv yo'q. Kitobni ochib, \"Sotish\" tugmasini bosing.");
+  else if(page=='users')P.innerHTML=table(['Ism','Login','Qo\'lida','Sotib olgan'],db.users.map(u=>[esc(u.name),esc(u.login),db.loans.filter(l=>l.user==u.login&&!l.back).length,db.sales.filter(s=>s.user==u.login).length]),"Foydalanuvchilar yo'q.");
+  else if(page=='stats'){const out=db.loans.filter(l=>!l.back);
+    P.innerHTML='<div class="nums">'+[['Kitob nomlari',db.books.length],['Jami nusxalar',db.books.reduce((a,b)=>a+b.copies,0)],['Hozir ijarada',out.length],['Muddati o\'tgan',out.filter(l=>l.due&&l.due<today()).length],['Sotilgan',db.sales.length],['Tushum',money(db.sales.reduce((a,s)=>a+s.price,0))],['Foydalanuvchilar',db.users.length]].map(([k,v])=>`<div class="num"><span>${k}</span><b>${v}</b></div>`).join('')+'</div>'}
+  else if(page=='mine'){
+    P.innerHTML='<h2 style="margin:0;font:650 19px var(--display)">Ijaraga olganlarim</h2>'+table(['Kitob','Olgan sana','Muddati','Holat'],db.loans.filter(l=>l.user==me.login).reverse().map(l=>[esc(title(l.book)),fd(l.from),fd(l.due),l.back?'Qaytarilgan':l.due&&l.due<today()?'<span class="st bad">Muddati o\'tgan</span>':'<span class="st">Qo\'lingizda</span>']),"Siz hali kitob olmagansiz.")
+    +'<h2 style="margin:0;font:650 19px var(--display)">Sotib olganlarim</h2>'+table(['Kitob','Narx','Sana'],db.sales.filter(s=>s.user==me.login).reverse().map(s=>[esc(s.title),money(s.price),fd(s.date)]),"Siz hali kitob sotib olmagansiz.")}
+  else if(page=='myreqs')P.innerHTML=table(['Kitob','Turi','Sana','Holat'],db.reqs.filter(r=>r.user==me.login).reverse().map(r=>[esc(title(r.book)),RT[r.type],fd(r.date),RS[r.status]+(r.status=='new'?' '+act('cancel',r.id,'Bekor qilish'):'')]),"So'rovlaringiz yo'q. Katalogdan kitob tanlang.");
+  else if(page=='profile'){const u=U();
+    P.innerHTML=`<div class="box" style="max-width:420px"><form id="pf"><label>Ismingiz<input class="field" id="pn" required value="${esc(u.name)}"></label><label>Yangi parol (ixtiyoriy)<input class="field" id="pp" type="password" minlength="4" autocomplete="new-password"></label><div><button class="btn primary">Saqlash</button></div></form></div>`;
+    $('#pf').onsubmit=e=>{e.preventDefault();const n=$('#pn').value.trim();if(!n)return toast('Ismingizni kiriting');u.name=n;if($('#pp').value)u.pass=$('#pp').value;commit('Profil saqlandi')}}
+  lab();
+}
+function grid(){
+  const f=staff()?[]:U().fav;
+  const r=db.books.filter(b=>(page!='fav'||f.includes(b.id))&&(!genre||b.genre==genre)&&norm([b.title,b.author,b.isbn].join(' ')).includes(norm(q.trim())));
+  $('#grid').innerHTML=r.length?r.map(b=>`<div class="book"><button class="open" data-open="${esc(b.id)}">${cover(b)}<span class="meta"><b>${esc(b.title)}</b><i>${esc(b.author)}</i><i>${money(b.price)}</i>${status(b)}</span></button>${staff()?'':`<button class="fav ${f.includes(b.id)?'on':''}" data-fav="${esc(b.id)}" aria-label="Sevimli">${f.includes(b.id)?'★':'☆'}</button>`}</div>`).join('')
+  :`<div class="empty" style="grid-column:1/-1">${page=='fav'?"Sevimli kitoblar yo'q. Katalogda ☆ belgisini bosing.":'Kitob topilmadi.'}</div>`;
+}
+const d=$('#dlg');
+function show(id){const b=db.books.find(x=>x.id==id);
+  let zone;
+  if(staff())zone=free(b)>0?`<form id="give" novalidate><div class="two"><label>Kimga<select class="field" id="gu"><option value="">Akkauntsiz odam</option>${db.users.map(u=>`<option value="${esc(u.login)}">${esc(u.name)} (${esc(u.login)})</option>`).join('')}</select></label><label>Ismi (akkauntsiz bo'lsa)<input class="field" id="gn"></label></div>
+   <label>Qaytarish sanasi (ijara uchun)<input class="field" id="gd" type="date" min="${today()}" value="${today(14)}"></label><div class="err" id="gerr"></div>
+   <div class="acts"><button class="btn primary" value="loan">Ijaraga berish</button><button class="btn primary" value="buy">Sotish (${money(b.price)})</button></div></form>`:'<div>Bo\'sh nusxa yo\'q.</div>';
+  else{const has=t=>db.reqs.some(r=>r.book==id&&r.user==me.login&&r.type==t&&r.status=='new');
+   zone=free(b)>0?`<div class="acts">${['loan','buy'].map(t=>has(t)?`<button class="btn" disabled>${RT[t]}: so'rov yuborilgan</button>`:act('ask-'+t,id,t=='loan'?'Ijaraga olish':'Sotib olish ('+money(b.price)+')','primary')).join('')}</div>`:"<div>Hozircha bo'sh nusxa yo'q. Keyinroq qarab ko'ring.</div>"}
+  d.innerHTML=`<div class="det">${cover(b)}<div><h2>${esc(b.title)}</h2><div>${esc(b.author)}</div>
+  <div class="meta"><i>${esc(b.genre)}${b.year?' · '+esc(b.year):''}${b.isbn?' · ISBN '+esc(b.isbn):''}</i><i>${'★'.repeat(b.rating)}${'☆'.repeat(5-b.rating)}</i>${status(b)}</div>
+  <p>${esc(b.desc)||'Tavsif kiritilmagan.'}</p></div></div><div class="loan">${zone}</div>
+  <div class="acts">${staff()?act('edit',id,'Tahrirlash')+act('del',id,"O'chirish",'danger'):''}<button class="btn" data-act="close">Yopish</button></div>`;
+  if(!d.open)d.showModal();
+  const g=$('#give');if(g)g.onsubmit=e=>{e.preventDefault();
+    const u=db.users.find(x=>x.login==$('#gu').value),name=u?u.name:$('#gn').value.trim();
+    if(!name){$('#gerr').textContent='Foydalanuvchini tanlang yoki ismini yozing.';return}
+    deal(b,e.submitter.value,name,u?.login||'',$('#gd').value);d.close()};
+}
+function deal(b,type,name,user,due){
+  if(free(b)<1){toast("Bo'sh nusxa yo'q");return false}
+  if(type=='loan')db.loans.push({id:uid(),book:b.id,name,user,from:today(),due,back:''});
+  else{b.copies--;db.sales.push({id:uid(),book:b.id,title:b.title,name,user,price:+b.price||0,date:today()})}
+  commit(type=='loan'?'Ijaraga berildi':'Sotildi');return true;
+}
+function edit(b){
+  d.innerHTML=`<h2>${b?'Kitobni tahrirlash':'Yangi kitob'}</h2><form id="f" novalidate>
+  <label>Kitob nomi *<input class="field" id="ft" value="${esc(b?.title)}"></label>
+  <label>Muallif *<input class="field" id="fa" value="${esc(b?.author)}"></label>
+  <div class="two"><label>Janr<select class="field" id="fg">${G.map(x=>`<option ${b?.genre==x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label>Nashr yili<input class="field" id="fy" type="number" value="${esc(b?.year||'')}"></label>
+  <label>Narxi (so'm)<input class="field" id="fp" type="number" min="0" value="${esc(b?.price??50000)}"></label>
+  <label>Nusxalar soni<input class="field" id="fc" type="number" min="0" value="${esc(b?.copies??1)}"></label>
+  <label>Reyting<select class="field" id="fr">${[5,4,3,2,1].map(n=>`<option value="${n}" ${b?.rating==n?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select></label>
+  <label>ISBN<input class="field" id="fi" value="${esc(b?.isbn)}"></label></div>
+  <label>Tavsif<textarea class="field" id="fx" rows="3">${esc(b?.desc)}</textarea></label>
+  <div class="err" id="err"></div>
+  <div class="acts"><button class="btn primary">Saqlash</button><button class="btn" type="button" data-act="close">Bekor qilish</button></div></form>`;
+  if(!d.open)d.showModal();
+  $('#f').onsubmit=e=>{e.preventDefault();
+    const v={title:$('#ft').value.trim(),author:$('#fa').value.trim(),genre:$('#fg').value,year:+$('#fy').value||'',price:Math.max(0,+$('#fp').value||0),copies:Math.max(0,Math.floor(+$('#fc').value||0)),rating:+$('#fr').value,isbn:$('#fi').value.trim(),desc:$('#fx').value.trim()};
+    if(!v.title||!v.author){$('#err').textContent='Kitob nomi va muallifni kiriting.';return}
+    const out=b?b.copies-free(b):0;
+    if(v.copies<out){$('#err').textContent=`${out} ta nusxa ijarada. Nusxalar soni bundan kam bo'lmasin.`;return}
+    if(b)Object.assign(b,v);else db.books.push({...v,id:uid(),added:Date.now()});
+    d.close();commit(b?"O'zgarishlar saqlandi":"Kitob qo'shildi")};
+}
+function doAct(a,id,el){
+  if(a=='close')return d.close();
+  if(a=='ask-loan'||a=='ask-buy'){db.reqs.push({id:uid(),book:id,user:me.login,type:a.slice(4),date:today(),status:'new'});d.close();return commit("So'rov xodimga yuborildi")}
+  if(a=='cancel'){db.reqs=db.reqs.filter(r=>!(r.id==id&&r.user==me.login&&r.status=='new'));return commit("So'rov bekor qilindi")}
+  if(!staff())return;
+  if(a=='add')return edit();
+  if(a=='edit')return edit(db.books.find(b=>b.id==id));
+  if(a=='del'){if(db.loans.some(l=>l.book==id&&!l.back))return toast('Bu kitob ijarada. Avval qaytarib oling.');
+    if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Aniqmi? Yana bosing';return}
+    db.books=db.books.filter(b=>b.id!=id);db.reqs=db.reqs.filter(r=>r.book!=id||r.status!='new');d.close();return commit("Kitob o'chirildi")}
+  if(a=='return'){db.loans.find(l=>l.id==id).back=today();return commit('Kitob qaytarildi')}
+  const r=db.reqs.find(x=>x.id==id);
+  if(a=='reject'){r.status='no';return commit("So'rov rad etildi")}
+  if(a=='approve'){const b=db.books.find(x=>x.id==r.book);if(!b||free(b)<1)return toast("Bo'sh nusxa yo'q");
+    r.status='ok';deal(b,r.type,db.users.find(u=>u.login==r.user)?.name||r.user,r.user,today(14))}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const x=t.dataset;
+  if('themeBtn' in x){root.dataset.theme=isDark()?'light':'dark';keep('javon.theme',root.dataset.theme);lab()}
+  else if(x.role){role=x.role;reg=false;renderLogin()}
+  else if(t.id=='sw'){reg=!reg;renderLogin()}
+  else if(t.id=='out'){me=null;keep('javon.me',null);d.close();render()}
+  else if(x.page){page=x.page;q=genre='';render()}
+  else if(x.open)show(x.open);
+  else if(x.fav){const f=U().fav,i=f.indexOf(x.fav);i<0?f.push(x.fav):f.splice(i,1);commit(i<0?"Sevimlilarga qo'shildi":'Sevimlilardan olindi')}
+  else if(x.act)doAct(x.act,x.id,t);
+});
+const root=document.documentElement,isDark=()=>root.dataset.theme?root.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+function lab(){document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=isDark()?'☀ Kunduzgi':'☾ Tungi')}
+const saved=load('javon.theme',null);if(saved)root.dataset.theme=saved;
+render();
+</script>
